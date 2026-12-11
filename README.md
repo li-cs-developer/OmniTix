@@ -4,6 +4,8 @@
 
 OmniTix is a **polyglot microservices** monorepo built for flash sales and high-demand events. It combines **Next.js** for the storefront, **Go + Redis** for sub-millisecond seat holds, **Rust** for unforgeable Ed25519 ticket signatures, **Kotlin/Spring Boot** for double-entry financial accounting, **NestJS** for real-time WebSocket fan-out, and **Laravel** for the core domain and admin APIs. 
 
+🌐 **Live Demo:** [OmniTix on AWS](https://main.d2w3dkpr3fnns1.amplifyapp.com)
+
 The architecture demonstrates real-world distributed systems patterns: atomic Redis locks via Lua scripts, event-driven state via Kafka, isolated database schemas, and a fully containerized Kubernetes deployment.
 
 ---
@@ -214,6 +216,30 @@ kubectl apply -k infra/k8s/
 ```
 Access the cluster at `http://localhost:18080`.
 
+---
+
+## ☁️ Cloud Deployment (AWS)
+
+OmniTix is deployed on AWS using a hybrid split-stack architecture in **US East (Ohio — `us-east-2`)**, separating the frontend edge delivery from the containerized polyglot backend:
+
+### Architecture Breakdown
+
+| Layer | AWS Service | Configuration & Role |
+|-------|-------------|----------------------|
+| **Storefront (Frontend)** | **AWS Amplify** | Continuous Git deployment from the `main` branch (`https://main.d2w3dkpr3fnns1.amplifyapp.com`), handling Next.js SSR and static asset hosting. |
+| **Polyglot Backend & Infra** | **Amazon EC2 (`t3.small`)** | Hosts the containerized backend services (`go-inventory`, `rust-crypto`, `kotlin-ledger`, `laravel-core`, `nestjs-ws`) alongside PostgreSQL, Redis, and Kafka via `docker-compose.prod.yml`. |
+| **Networking & Security** | **Amazon VPC & Security Groups** | Isolated virtual network (`us-east-2b`) with scoped inbound firewall rules controlling HTTP/WebSocket API traffic and SSH administrative access. |
+| **Access & Observability** | **AWS IAM & CloudShell** | Service-linked and SSR logging roles (`AmplifySSRLoggingRole`) for Amplify runtime logs, paired with AWS CloudShell / SSH for container orchestration and production debugging. |
+
+### Production Deployment Flow
+
+1. **Backend Orchestration (EC2 + Docker Compose)**
+   - Provisioned an Ubuntu/Linux `t3.small` instance (`omnitix-backend`) in `us-east-2` with attached EBS storage.
+   - Deployed the multi-language microservices and stateful brokers (Postgres, Redis, Kafka) using `docker-compose.prod.yml`.
+2. **Frontend CI/CD (AWS Amplify)**
+   - Connected the GitHub repository (`OmniTix:main`) to AWS Amplify for automated builds on push.
+   - Configured environment variables and rewrites so the Next.js storefront routes REST requests to Laravel Core and WebSocket connections to the NestJS Gateway on EC2.
+   - 
 ---
 
 ## 🔌 API Overview

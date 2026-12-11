@@ -6,6 +6,8 @@ OmniTix is a **polyglot microservices** monorepo built for flash sales and high-
 
 🌐 **Live Demo:** [OmniTix on AWS](https://main.d2w3dkpr3fnns1.amplifyapp.com)
 
+![OmniTix Screenshot](docs/screenshot.png)
+
 The architecture demonstrates real-world distributed systems patterns: atomic Redis locks via Lua scripts, event-driven state via Kafka, isolated database schemas, and a fully containerized Kubernetes deployment.
 
 ---

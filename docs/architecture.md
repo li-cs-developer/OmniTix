@@ -1,7 +1,5 @@
 # OmniTix Architecture
 
-> Full roadmap: Phases 0 → 12. See `PLAN.md`.
-
 ## Service Boundaries
 
 | Service | Tech | Owns | Talks to |
